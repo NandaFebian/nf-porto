@@ -2,6 +2,7 @@ import { ArrowRight } from 'lucide-react';
 import Link from 'next/link';
 import type { CSSProperties } from 'react';
 import { CvLink } from '@/components/cv-link';
+import { GithubRepos } from '@/components/github-repos';
 import { Pending } from '@/components/pending';
 import { PersonJsonLd } from '@/components/person-json-ld';
 import { ProjectCard, ProjectCover, ProjectTitleLink, StackList, StatusLabel } from '@/components/project-card';
@@ -23,6 +24,9 @@ export const metadata: Metadata = socialMetadata({
   image: ogImageUrl.home,
   imageAlt: `${profile.name}, ${profile.role}`,
 });
+
+// The GitHub section is fetched at build time and refreshed hourly, also after a failed fetch.
+export const revalidate = 3600;
 
 const step = (index: number) => ({ '--step': index }) as CSSProperties;
 
@@ -124,6 +128,8 @@ export default function HomePage() {
           )}
         </section>
       )}
+
+      <GithubRepos profileUrl={profile.socials.github} />
 
       {skills.length > 0 && (
         <section
