@@ -22,7 +22,7 @@ function Section({ id, title, children }: { id: string; title: string; children:
       aria-labelledby={id}
       className="reveal accent-rule grid gap-4 border-t pt-6 md:grid-cols-[12rem_1fr] md:gap-8"
     >
-      <h2 id={id} className="text-lg font-semibold">
+      <h2 id={id} className="text-lg font-semibold md:sticky md:top-20 md:self-start">
         {title}
       </h2>
       <div>{children}</div>

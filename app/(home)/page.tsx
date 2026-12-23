@@ -136,7 +136,7 @@ export default function HomePage() {
           aria-labelledby="core-skills"
           className="reveal accent-rule mt-20 grid gap-6 border-t pt-8 lg:grid-cols-[20rem_1fr] lg:gap-16"
         >
-          <div>
+          <div className="lg:sticky lg:top-20 lg:self-start">
             <h2 id="core-skills" className="text-xl font-semibold">
               Core skills
             </h2>
