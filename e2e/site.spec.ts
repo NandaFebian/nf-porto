@@ -239,6 +239,19 @@ test.describe('motion', () => {
     await expect.poll(async () => (await navBar(page)).bg).not.toBe(clear);
     await expect.poll(async () => (await navBar(page)).border).not.toBe(clear);
   });
+
+  test('hero text drifts back and dims as it scrolls out', async ({ page }) => {
+    await page.goto('/');
+    const hero = page.locator('.hero-handoff');
+    const state = () =>
+      hero.evaluate((el) => ({ opacity: Number(getComputedStyle(el).opacity), top: el.getBoundingClientRect().top }));
+    const before = await state();
+    expect(before.opacity).toBe(1);
+    await page.evaluate(() => window.scrollTo(0, 300));
+    await expect.poll(async () => (await state()).opacity).toBeLessThan(1);
+    // Slower than the page: it moved up by less than the 300px scrolled.
+    expect(before.top - (await state()).top).toBeLessThan(300);
+  });
 });
 
 test('about page shows the timeline from dated content', async ({ page }) => {

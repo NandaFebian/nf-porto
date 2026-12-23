@@ -393,6 +393,24 @@ html > body[data-scroll-locked] {
   }
 }
 
+/* Hero hand-off: as the hero scrolls out it drifts slower than the page and dims, so the work below takes over. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .hero-handoff {
+      animation: hero-handoff linear both;
+      animation-timeline: view();
+      animation-range: exit 0% exit 100%;
+    }
+  }
+}
+
+@keyframes hero-handoff {
+  to {
+    opacity: 0.35;
+    translate: 0 35%;
+  }
+}
+
 /* Logo: the F arms grow out of the N on load (hover replays it from components/nf-mark.tsx). */
 .nf-arm {
   transform-box: fill-box;

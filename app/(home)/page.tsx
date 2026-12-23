@@ -49,7 +49,7 @@ export default function HomePage() {
       <PersonJsonLd />
 
       <section className="grid gap-10 pt-12 pb-14 md:pt-20 md:pb-20 lg:grid-cols-[1fr_20rem] lg:items-end lg:gap-16">
-        <div>
+        <div className="hero-handoff">
           <p className="hero-step font-medium text-brand" style={step(0)}>
             {profile.role}
           </p>
