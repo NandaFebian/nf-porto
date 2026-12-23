@@ -20,9 +20,10 @@ export function ProjectCover({
     'object-cover transition-transform duration-500 ease-out group-hover:scale-[1.04] motion-reduce:transition-none motion-reduce:group-hover:scale-100';
   return (
     <TiltSurface className={className}>
-      <div className="relative aspect-16/10 overflow-hidden rounded-md border bg-fd-muted transition-colors duration-300 group-hover:border-fd-foreground/30">
+      <div className="cover-frame relative aspect-16/10 overflow-hidden rounded-md border bg-fd-muted transition-colors duration-300 group-hover:border-fd-foreground/30">
         {project.cover ? (
-          <>
+          // Taller than the frame by 8% at each edge, so the parallax in app/global.css never shows an edge.
+          <div className="cover-parallax absolute inset-x-0 inset-y-[-8%]">
             <Image
               src={project.cover}
               alt={`Cover image for ${project.title}`}
@@ -42,7 +43,7 @@ export function ProjectCover({
                 className={cn(imageClass, 'hidden dark:block')}
               />
             )}
-          </>
+          </div>
         ) : (
           // TODO: add public/projects/<slug>/cover.png; the label below stays until it exists.
           <div className="flex h-full flex-col justify-end p-4">

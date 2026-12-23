@@ -252,6 +252,25 @@ test.describe('motion', () => {
     // Slower than the page: it moved up by less than the 300px scrolled.
     expect(before.top - (await state()).top).toBeLessThan(300);
   });
+
+  test('cover image moves against the scroll inside its frame', async ({ page }) => {
+    await page.goto('/projects');
+    const layer = page.locator('.cover-parallax').first();
+    const offset = () =>
+      layer.evaluate((el) => el.getBoundingClientRect().top - el.parentElement!.getBoundingClientRect().top);
+    await expect.poll(offset).toBeLessThan(0);
+    const first = await offset();
+    await page.evaluate(() => window.scrollBy(0, 250));
+    // The page scroll, not the frame, drives it: the layer moves by a visible amount.
+    await expect.poll(async () => Math.abs((await offset()) - first)).toBeGreaterThan(4);
+    // The layer still covers the frame: no edge of the frame shows.
+    const covers = await layer.evaluate((el) => {
+      const a = el.getBoundingClientRect();
+      const b = el.parentElement!.getBoundingClientRect();
+      return a.top <= b.top && a.bottom >= b.bottom;
+    });
+    expect(covers).toBe(true);
+  });
 });
 
 test('about page shows the timeline from dated content', async ({ page }) => {

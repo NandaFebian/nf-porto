@@ -449,6 +449,33 @@ html > body[data-scroll-locked] {
   }
 }
 
+/*
+ * Cover parallax: the image drifts against the scroll inside its frame, for depth. The frame clips with
+ * overflow: hidden, which makes it a scroll container, so view() on the image would track the frame and
+ * never move. The frame's own timeline tracks the page instead.
+ */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .cover-frame {
+      view-timeline: --cover block;
+    }
+    .cover-parallax {
+      animation: cover-parallax linear both;
+      animation-timeline: --cover;
+      animation-range: cover 0% cover 100%;
+    }
+  }
+}
+
+@keyframes cover-parallax {
+  from {
+    translate: 0 -6%;
+  }
+  to {
+    translate: 0 6%;
+  }
+}
+
 /* Project pages: a navy hairline that fills as the case study is read. */
 .reading-progress {
   display: none;
