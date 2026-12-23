@@ -450,6 +450,36 @@ html > body[data-scroll-locked] {
 }
 
 /*
+ * Card grids: each column's reveal starts a little later, so a row arrives left to right. --col is set on
+ * the grid's direct children and inherited, since on /projects each card sits inside a wrapper.
+ */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .stagger-grid .reveal {
+      animation-range: entry calc(var(--col, 0) * 24px) entry calc(120px + var(--col, 0) * 24px);
+    }
+  }
+}
+
+/* --col follows the grid's sm:grid-cols-2 and lg:grid-cols-3 breakpoints. */
+@media (width >= 40rem) {
+  .stagger-grid > :nth-child(2n) {
+    --col: 1;
+  }
+}
+@media (width >= 64rem) {
+  .stagger-grid > * {
+    --col: 0;
+  }
+  .stagger-grid > :nth-child(3n + 2) {
+    --col: 1;
+  }
+  .stagger-grid > :nth-child(3n) {
+    --col: 2;
+  }
+}
+
+/*
  * Cover parallax: the image drifts against the scroll inside its frame, for depth. The frame clips with
  * overflow: hidden, which makes it a scroll container, so view() on the image would track the frame and
  * never move. The frame's own timeline tracks the page instead.

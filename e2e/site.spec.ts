@@ -271,6 +271,29 @@ test.describe('motion', () => {
     });
     expect(covers).toBe(true);
   });
+
+  test('cards in a row reveal left to right', async ({ page, isMobile }) => {
+    test.skip(isMobile, 'one column');
+    await page.goto('/projects');
+    const start = (i: number) =>
+      page
+        .locator('.stagger-grid .reveal')
+        .nth(i)
+        .evaluate((el) => getComputedStyle(el).animationRangeStart);
+    expect(await start(1)).not.toBe(await start(0));
+  });
+
+  test('every card is fully shown at the bottom of the page', async ({ page }) => {
+    await page.goto('/projects');
+    await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+    await expect
+      .poll(() =>
+        page
+          .locator('.stagger-grid .reveal')
+          .evaluateAll((els) => els.length > 0 && els.every((el) => getComputedStyle(el).opacity === '1')),
+      )
+      .toBe(true);
+  });
 });
 
 test('about page shows the timeline from dated content', async ({ page }) => {

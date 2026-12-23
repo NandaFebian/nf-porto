@@ -120,7 +120,7 @@ export default function HomePage() {
           </article>
 
           {rest.length > 0 && (
-            <div className="mt-14 grid gap-x-8 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="stagger-grid mt-14 grid gap-x-8 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
               {rest.map((project) => (
                 <ProjectCard key={project.url} project={project} />
               ))}
