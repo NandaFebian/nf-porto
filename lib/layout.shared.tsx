@@ -12,6 +12,7 @@ export const navLinks = [
 export function baseOptions(): BaseLayoutProps {
   return {
     nav: {
+      transparentMode: 'top',
       title: (
         <span className="inline-flex items-center gap-2.5">
           <HeaderMark />

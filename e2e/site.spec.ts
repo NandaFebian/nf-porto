@@ -213,6 +213,32 @@ test.describe('motion', () => {
     await page.waitForTimeout(200);
     expect(await tilt()).toBe('');
   });
+
+  const navBar = (page: Page) =>
+    page
+      .locator('#nd-nav > *')
+      .first()
+      .evaluate((el) => {
+        const s = getComputedStyle(el);
+        return { bg: s.backgroundColor, border: s.borderBottomColor };
+      });
+  const clear = 'rgba(0, 0, 0, 0)';
+
+  test('header gains its background and border once the page scrolls', async ({ page }) => {
+    await page.goto('/');
+    await expect.poll(() => navBar(page)).toEqual({ bg: clear, border: clear });
+    await page.evaluate(() => window.scrollTo(0, 400));
+    await expect.poll(async () => (await navBar(page)).bg).not.toBe(clear);
+    await expect.poll(async () => (await navBar(page)).border).not.toBe(clear);
+  });
+
+  test('open mobile menu keeps the header background at the top', async ({ page, isMobile }) => {
+    test.skip(!isMobile, 'the menu toggle exists only on mobile');
+    await page.goto('/');
+    await page.getByRole('button', { name: 'Toggle Menu' }).click();
+    await expect.poll(async () => (await navBar(page)).bg).not.toBe(clear);
+    await expect.poll(async () => (await navBar(page)).border).not.toBe(clear);
+  });
 });
 
 test('about page shows the timeline from dated content', async ({ page }) => {

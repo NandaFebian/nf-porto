@@ -83,6 +83,14 @@
   color: var(--brand);
 }
 
+/* Header: transparent over the hero, border and background arrive once content scrolls under it. */
+#nd-nav > * {
+  transition-property: box-shadow, background-color, border-color, border-radius;
+}
+#nd-nav > :not(.bg-fd-background\/80) {
+  border-bottom-color: transparent;
+}
+
 /* Underlined links: a navy underline that takes over the text color on hover. */
 a.underline {
   text-decoration-color: color-mix(in oklab, var(--brand) 55%, transparent);
