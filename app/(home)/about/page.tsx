@@ -175,13 +175,13 @@ export default function AboutPage() {
 
         {timeline.length > 0 && (
           <Section id="timeline" title="Timeline">
-            <ol className="flex flex-col gap-8 border-l pl-5">
+            <ol className="timeline-line flex flex-col gap-8 pl-5">
               {timeline.map((group) => (
                 <li key={group.year}>
                   <p className="relative font-mono text-xs text-fd-muted-foreground">
                     <span
                       aria-hidden
-                      className="absolute top-1/2 left-[calc(-1.5rem-0.5px)] size-2 -translate-y-1/2 rounded-full border-2 border-fd-background bg-brand"
+                      className="absolute top-1/2 left-[calc(-1.5rem+0.5px)] size-2 -translate-y-1/2 rounded-full border-2 border-fd-background bg-brand"
                     />
                     {group.year}
                   </p>

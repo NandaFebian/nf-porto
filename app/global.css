@@ -459,6 +459,39 @@ html > body[data-scroll-locked] {
   }
 }
 
+/* About timeline: the line draws downward through the years as the list scrolls in. */
+.timeline-line {
+  position: relative;
+}
+
+.timeline-line::before {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 1px;
+  background: var(--color-fd-border);
+  transform-origin: top;
+}
+
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .timeline-line {
+      view-timeline: --timeline block;
+    }
+    .timeline-line::before {
+      animation: line-draw linear both;
+      animation-timeline: --timeline;
+      animation-range: entry 0% entry 100%;
+    }
+  }
+}
+
+@keyframes line-draw {
+  from {
+    scale: 1 0;
+  }
+}
+
 /*
  * Card grids: each column's reveal starts a little later, so a row arrives left to right. --col is set on
  * the grid's direct children and inherited, since on /projects each card sits inside a wrapper.

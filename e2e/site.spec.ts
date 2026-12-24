@@ -321,6 +321,26 @@ test.describe('motion', () => {
     // The last section's rule completes even at maximum scroll.
     await expect.poll(progress).toBeGreaterThan(0.99);
   });
+
+  test('timeline line draws as it scrolls into view', async ({ page }) => {
+    await page.goto('/about');
+    const line = page.locator('.timeline-line');
+    const drawn = () => line.evaluate((el) => getComputedStyle(el, '::before').scale, undefined, { timeout: 5000 });
+    expect(await drawn()).toBe('1 0');
+    await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+    await expect.poll(drawn).toMatch(/^(none|1)$/);
+    // Each year's dot stays centered on the line.
+    const offsets = await line.evaluate((el) => {
+      const before = getComputedStyle(el, '::before');
+      const center = el.getBoundingClientRect().left + parseFloat(before.left) + parseFloat(before.width) / 2;
+      return [...el.querySelectorAll('.bg-brand')].map((dot) => {
+        const box = dot.getBoundingClientRect();
+        return Math.abs(box.left + box.width / 2 - center);
+      });
+    });
+    expect(offsets.length).toBeGreaterThan(0);
+    expect(Math.max(...offsets)).toBeLessThan(0.5);
+  });
 });
 
 test('about page shows the timeline from dated content', async ({ page }) => {
