@@ -60,6 +60,15 @@ test('project filters sync with the URL and show an empty state', async ({ page 
   await expect(page.locator('article').first()).toBeVisible();
 });
 
+test('opening a project from far down the list starts at its title', async ({ page }) => {
+  await page.goto('/projects');
+  await page.waitForLoadState('networkidle');
+  // The click scrolls the last card into view first.
+  await page.locator('article a').last().click();
+  await expect(page).toHaveURL(/\/projects\/[a-z-]+$/);
+  await expect(page.locator('h1')).toBeInViewport();
+});
+
 test('contact form validates each field', async ({ page }) => {
   await page.goto('/contact');
   await page.getByRole('button', { name: 'Send message' }).click();
