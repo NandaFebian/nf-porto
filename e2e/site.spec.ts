@@ -1,6 +1,15 @@
 import { expect, test, type Page } from '@playwright/test';
 
-const pages = ['/', '/projects', '/skills', '/about', '/contact', '/projects/work-order-management'];
+const pages = [
+  '/',
+  '/projects',
+  '/skills',
+  '/about',
+  '/contact',
+  '/projects/work-order-management',
+  '/projects/danka-villa',
+  '/projects/pantau',
+];
 
 function collectErrors(page: Page) {
   const errors: string[] = [];
@@ -321,11 +330,11 @@ test.describe('motion', () => {
 
   test('section label stays pinned while its list scrolls', async ({ page, isMobile }) => {
     test.skip(isMobile, 'labels stack above their lists on small screens');
-    // /skills sections are too short to scroll past their label, so the about page proves it.
+    // /skills sections are too short to scroll past their label, and the about page ends before its last section can.
     await page.goto('/about');
-    const sections = page.locator('section.accent-rule');
-    const heights = await sections.evaluateAll((els) => els.map((el) => el.getBoundingClientRect().height));
-    const section = sections.nth(heights.indexOf(Math.max(...heights)));
+    const section = page
+      .locator('section.accent-rule')
+      .filter({ has: page.getByRole('heading', { name: 'Experience' }) });
     const sectionTop = await section.evaluate((el) => el.getBoundingClientRect().top + window.scrollY);
     await page.evaluate((y) => window.scrollTo(0, y + 120), sectionTop);
     await expect

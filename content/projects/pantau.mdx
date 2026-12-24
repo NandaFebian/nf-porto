@@ -1,0 +1,78 @@
+---
+title: Pantau
+summary: Dashboard for hundreds of Hikvision DVRs and their CCTV cameras, with live view, recording checks, and access limited by region, area, or location.
+role: Full-stack Developer
+stack: [Node.js, Express, SQLite, React, TypeScript, Vite, Tailwind CSS]
+category: Web App
+status: In Progress
+year: 2026
+cover: /projects/pantau/cover.webp
+featured: true
+order: 3
+links:
+  repo: https://github.com/NandaFebian/pantau-app
+---
+
+## Overview
+
+Pantau (Indonesian for "monitor") is a web dashboard for looking after hundreds of Hikvision DVRs and their CCTV cameras from one place. It shows which devices are online, which hard disks are failing, how far back the recordings go, and whether the clocks are right. It also plays live video from the cameras. Each user sees only the regions, areas, or locations assigned to them.
+
+## Problem
+
+Every DVR has its own web page and its own login. With hundreds of them spread over many locations, finding an offline device, a failed disk, or a wrong clock means opening them one at a time. Support staff also need access to the devices they look after without being handed the DVR passwords.
+
+## My Role
+
+I built the whole project (all commits in the repository): the Express server and its scheduled jobs, the React frontend, and the deployment through GitHub Actions.
+
+## Architecture
+
+One Express server answers the API, serves the React build, and runs the scheduled jobs. It talks to the DVRs over ISAPI, with PSIA for older Hikvision firmware and ONVIF for basic status, and stores the results in SQLite.
+
+```mermaid
+flowchart TB
+  browser[Browser] -->|API and live view| server[Express server]
+  jobs[Scheduled jobs] --> server
+  server --> db[(SQLite)]
+  server -->|ISAPI, PSIA, ONVIF| dvr[DVRs and cameras]
+  server --> go2rtc[go2rtc on the same machine]
+  go2rtc -->|RTSP| dvr
+```
+
+The jobs check every DVR every 5 minutes (15 at a time), sync clocks every 10 minutes, and retry failed time settings every minute. If a job is still running when its next turn comes, that turn is skipped. Each night the server deletes logs older than 180 days and backs up the database. It keeps the last seven backups and checks each new one before it deletes an old one.
+
+## Tech Stack
+
+- **Node.js with Express**, and **node-cron** for the scheduled jobs.
+- **SQLite** through better-sqlite3: a single server process uses the data, so there is no separate database server to run.
+- **React 19 with TypeScript**, built with **Vite**. **TanStack Query** refreshes the dashboard every minute.
+- **Tailwind CSS 4** with a light and a dark theme.
+- **go2rtc** for live view, and **FFmpeg** for snapshots and the fallback stream.
+
+## Key Features
+
+- Dashboard with online and offline counts for DVRs and cameras, failing hard disks, and offline DVRs sorted by how many cameras they take down.
+- Recording calendar per camera that marks the days with recordings.
+- Clock sync and time server settings sent to many DVRs at once, with automatic retries for offline devices and an audit log of every change.
+- Downtime log for cameras, where the support team notes the cause.
+- Users and roles, with access assigned by region, area, or location.
+- DVR import from CSV, management of the login accounts stored on each DVR, and CCTV layout PDFs read from a NAS.
+- A `/lobby` page for an office TV, with a status summary and key cameras in rotation. It opens for listed IP addresses or with a key, and stays off until one of the two is set.
+
+## Challenges & Solutions
+
+### Live view without exposing the stream server
+
+go2rtc turns a DVR's RTSP stream into video that a browser can play, but it has no login and its API can run commands. It therefore listens only on the server itself. The browser opens a WebSocket to Express, which checks the login and the user's access to that DVR before it passes the stream through. DVR passwords stay on the server, and everyone watching the same camera shares one connection to the DVR. If a stream fails, for example because the browser cannot play H.265, the page switches to MJPEG from FFmpeg.
+
+### One access check for every DVR route
+
+A route that forgets its access check would show someone a DVR outside their area. All routes with a DVR ID therefore share one `router.param('id')` handler. Express 4 runs that handler before the route's own middleware, so it checks the login first and then answers 404 when the DVR is outside the user's scope.
+
+## Results
+
+Every push to the main branch is deployed through GitHub Actions, and 37 server tests cover live view access and the lobby page. Pantau has to run on a network that can reach the DVRs, so there is no public demo. The screenshot on the project card uses sample data.
+
+## Links
+
+- Repository: [NandaFebian/pantau-app](https://github.com/NandaFebian/pantau-app)
