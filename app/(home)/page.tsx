@@ -49,7 +49,7 @@ export default function HomePage() {
       <PersonJsonLd />
 
       <section className="grid gap-10 pt-12 pb-14 md:pt-20 md:pb-20 lg:grid-cols-[1fr_20rem] lg:items-end lg:gap-16">
-        <div>
+        <div className="hero-handoff">
           <p className="hero-step font-medium text-brand" style={step(0)}>
             {profile.role}
           </p>
@@ -120,7 +120,7 @@ export default function HomePage() {
           </article>
 
           {rest.length > 0 && (
-            <div className="mt-14 grid gap-x-8 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="stagger-grid mt-14 grid gap-x-8 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
               {rest.map((project) => (
                 <ProjectCard key={project.url} project={project} />
               ))}
@@ -136,7 +136,7 @@ export default function HomePage() {
           aria-labelledby="core-skills"
           className="reveal accent-rule mt-20 grid gap-6 border-t pt-8 lg:grid-cols-[20rem_1fr] lg:gap-16"
         >
-          <div>
+          <div className="lg:sticky lg:top-20 lg:self-start">
             <h2 id="core-skills" className="text-xl font-semibold">
               Core skills
             </h2>

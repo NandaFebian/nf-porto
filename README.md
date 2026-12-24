@@ -25,6 +25,9 @@ npm run dev                  # http://localhost:3000
 A missing or invalid frontmatter field fails the build. Every image in project MDX needs alt text (checked by `npm test`).
 Diagrams are written as ` ```mermaid ` code blocks.
 
+Website projects use a real 1600x1000 screenshot as their cover, saved as `cover.webp`, plus `cover-dark.webp` if the site
+has a dark theme. For projects without a screen to show, `npm run covers` draws `cover.png` from the frontmatter.
+
 ## Scripts
 
 | Command                | What it does                                               |

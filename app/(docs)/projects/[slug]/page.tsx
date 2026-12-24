@@ -1,6 +1,7 @@
 import { source } from '@/lib/source';
 import { DocsBody, DocsDescription, DocsPage, DocsTitle } from 'fumadocs-ui/layouts/docs/page';
 import { notFound } from 'next/navigation';
+import type { CSSProperties } from 'react';
 import { getMDXComponents } from '@/components/mdx';
 import { SharedProjectTitle } from '@/components/shared-title';
 import type { Metadata } from 'next';
@@ -23,8 +24,13 @@ export default async function Page(props: PageProps<'/projects/[slug]'>) {
       <SharedProjectTitle url={page.url}>
         <DocsTitle className="w-fit">{data.title}</DocsTitle>
       </SharedProjectTitle>
-      <DocsDescription className="mb-0">{data.summary}</DocsDescription>
-      <dl className="grid grid-cols-2 gap-x-6 gap-y-2 border-b pb-6 text-sm sm:grid-cols-4">
+      <DocsDescription className="hero-step mb-0" style={{ '--step': 1 } as CSSProperties}>
+        {data.summary}
+      </DocsDescription>
+      <dl
+        className="hero-step grid grid-cols-2 gap-x-6 gap-y-2 border-b pb-6 text-sm sm:grid-cols-4"
+        style={{ '--step': 2 } as CSSProperties}
+      >
         <div>
           <dt className="font-mono text-xs lowercase text-fd-muted-foreground">Role</dt>
           <dd className="font-medium">{data.role}</dd>

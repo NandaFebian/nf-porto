@@ -83,6 +83,19 @@
   color: var(--brand);
 }
 
+/* Header: transparent over the hero, border and background arrive once content scrolls under it. */
+#nd-nav > * {
+  transition-property: box-shadow, background-color, border-color, border-radius;
+}
+#nd-nav > :not(.bg-fd-background\/80) {
+  border-bottom-color: transparent;
+}
+
+/* Focused elements and #links stop below the sticky header, not under it. Project pages offset their own headings. */
+html:has(#nd-nav) {
+  scroll-padding-top: 4.5rem;
+}
+
 /* Underlined links: a navy underline that takes over the text color on hover. */
 a.underline {
   text-decoration-color: color-mix(in oklab, var(--brand) 55%, transparent);
@@ -97,7 +110,10 @@ a.underline:hover {
   text-decoration-color: var(--brand);
 }
 
-/* A short navy rule over the start of a section's top border. It grows in as the section scrolls in. */
+/*
+ * A short navy rule over the start of a section's top border. As the section scrolls in, the rule arrives,
+ * holds at its short length, then runs the full width by the time the section is in view.
+ */
 .accent-rule {
   position: relative;
 }
@@ -109,11 +125,11 @@ a.underline:hover {
   left: 0;
   width: 3rem;
   height: 2px;
-  background: var(--brand);
-  transform-origin: left;
+  /* A border, not a background, so it still shows in forced colors and on paper. */
+  border-top: 2px solid var(--brand);
 }
 
-@supports (animation-timeline: view()) {
+@supports ((animation-timeline: view()) and (animation-range: entry)) {
   @media (prefers-reduced-motion: no-preference) {
     .accent-rule {
       view-timeline: --section block;
@@ -121,14 +137,22 @@ a.underline:hover {
     .accent-rule::before {
       animation: rule-grow linear both;
       animation-timeline: --section;
-      animation-range: entry 40px entry 220px;
+      /* entry 100% is always reached by the end of the page, so the last rule completes too. */
+      animation-range: entry 40px entry 100%;
     }
   }
 }
 
 @keyframes rule-grow {
-  from {
-    scale: 0 1;
+  0% {
+    width: 0;
+  }
+  25%,
+  45% {
+    width: 3rem;
+  }
+  100% {
+    width: 100%;
   }
 }
 
@@ -137,10 +161,12 @@ html {
 }
 
 /*
- * Motion (dial 3): animations mark a change the reader caused (navigation, filters, theme, hover)
- * or pace a first look (hero on load, sections as they scroll in, diagrams as they come into view).
- * Each runs once; nothing loops. Everything is off under prefers-reduced-motion except the reading
- * progress bar, which moves only as fast as the reader scrolls.
+ * Motion (dial 3): animations answer the reader (navigation, filters, theme, hover), pace a first look (hero,
+ * project header, sections, diagrams), or follow the scroll position. Following the scroll: the header
+ * background, hero hand-off, cover parallax, card stagger by column, section rules, and the timeline line.
+ * The @supports checks include animation-range: without it, content at rest would stay half faded.
+ * Nothing loops. Under prefers-reduced-motion only color fades, small hover cues, the reading progress bar
+ * (it moves as fast as the reader scrolls), and pinned section labels (layout, not motion) remain.
  */
 :root {
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
@@ -277,7 +303,7 @@ html {
 }
 
 /* Skill meters fill as the row scrolls into view, where scroll-driven animation is supported. */
-@supports (animation-timeline: view()) {
+@supports ((animation-timeline: view()) and (animation-range: entry)) {
   @media (prefers-reduced-motion: no-preference) {
     .meter-fill {
       animation: meter-fill linear both;
@@ -385,6 +411,29 @@ html > body[data-scroll-locked] {
   }
 }
 
+/* Hero hand-off: as the hero scrolls out it drifts slower than the page and dims, so the work below takes over. */
+@supports ((animation-timeline: view()) and (animation-range: entry)) {
+  @media (prefers-reduced-motion: no-preference) {
+    .hero-handoff {
+      animation: hero-handoff linear both;
+      animation-timeline: view();
+      animation-range: exit 0% exit 100%;
+    }
+    /* A link reached by keyboard is never dimmed; !important is what outranks a running animation. */
+    .hero-handoff:has(:focus-visible) {
+      opacity: 1 !important;
+    }
+  }
+}
+
+@keyframes hero-handoff {
+  to {
+    opacity: 0.35;
+    /* Below 64rem the facts sit 2.5rem under the hero, so it has to stop short of that. */
+    translate: 0 2rem;
+  }
+}
+
 /* Logo: the F arms grow out of the N on load (hover replays it from components/nf-mark.tsx). */
 .nf-arm {
   transform-box: fill-box;
@@ -405,7 +454,7 @@ html > body[data-scroll-locked] {
 }
 
 /* Sections and cards rise in as they enter the viewport. Without scroll timelines they are simply there. */
-@supports (animation-timeline: view()) {
+@supports ((animation-timeline: view()) and (animation-range: entry)) {
   @media (prefers-reduced-motion: no-preference) {
     .reveal {
       animation: reveal linear both;
@@ -420,6 +469,94 @@ html > body[data-scroll-locked] {
   from {
     opacity: 0;
     translate: 0 28px;
+  }
+}
+
+/* About timeline: the line draws downward through the years as the list scrolls in. */
+.timeline-line {
+  position: relative;
+}
+
+.timeline-line::before {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 1px;
+  border-left: 1px solid var(--color-fd-border);
+  transform-origin: top;
+}
+
+@supports ((animation-timeline: view()) and (animation-range: entry)) {
+  @media (prefers-reduced-motion: no-preference) {
+    .timeline-line {
+      view-timeline: --timeline block;
+    }
+    .timeline-line::before {
+      animation: line-draw linear both;
+      animation-timeline: --timeline;
+      /* Keeps the drawn end on screen. The list stops 80px above the bottom of the page, so it always completes. */
+      animation-range: entry-crossing min(25vh, 50%) entry-crossing calc(100% + 64px);
+    }
+  }
+}
+
+@keyframes line-draw {
+  from {
+    scale: 1 0;
+  }
+}
+
+/*
+ * Card grids: each column's reveal starts a little later, so a row arrives left to right. --col is set on
+ * the grid's direct children and inherited, since on /projects each card sits inside a wrapper.
+ */
+@supports ((animation-timeline: view()) and (animation-range: entry)) {
+  @media (prefers-reduced-motion: no-preference) {
+    .stagger-grid .reveal {
+      animation-range: entry calc(var(--col, 0) * 24px) entry calc(120px + var(--col, 0) * 24px);
+    }
+  }
+}
+
+/* --col follows the grid's sm:grid-cols-2 and lg:grid-cols-3 breakpoints. */
+@media (40rem <= width < 64rem) {
+  .stagger-grid > :nth-child(2n) {
+    --col: 1;
+  }
+}
+@media (width >= 64rem) {
+  .stagger-grid > :nth-child(3n + 2) {
+    --col: 1;
+  }
+  .stagger-grid > :nth-child(3n) {
+    --col: 2;
+  }
+}
+
+/*
+ * Cover parallax: the image drifts against the scroll inside its frame, for depth. The frame clips with
+ * overflow: hidden, which makes it a scroll container, so view() on the image would track the frame and
+ * never move. The frame's own timeline tracks the page instead.
+ */
+@supports ((animation-timeline: view()) and (animation-range: entry)) {
+  @media (prefers-reduced-motion: no-preference) {
+    .cover-frame {
+      view-timeline: --cover block;
+    }
+    .cover-parallax {
+      animation: cover-parallax linear both;
+      animation-timeline: --cover;
+      animation-range: cover 0% cover 100%;
+    }
+  }
+}
+
+@keyframes cover-parallax {
+  from {
+    translate: 0 -2.75%;
+  }
+  to {
+    translate: 0 2.75%;
   }
 }
 
@@ -446,6 +583,23 @@ html > body[data-scroll-locked] {
 @keyframes reading-progress {
   from {
     scale: 0 1;
+  }
+}
+
+/* Paper has no scroll position, so everything prints at rest. */
+@media print {
+  *,
+  ::before,
+  ::after {
+    animation: none !important;
+  }
+
+  .reading-progress {
+    display: none;
+  }
+
+  #nd-nav {
+    position: static;
   }
 }
 
@@ -482,7 +636,7 @@ html > body[data-scroll-locked] {
 }
 
 /* Mermaid diagrams: edges draw along their path and nodes fade in once the diagram is in view. */
-@media (prefers-reduced-motion: no-preference) {
+@media screen and (prefers-reduced-motion: no-preference) {
   .diagram-draw .flowchart-link {
     stroke-dasharray: 1;
     transition:

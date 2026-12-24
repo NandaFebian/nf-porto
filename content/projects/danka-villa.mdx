@@ -1,0 +1,82 @@
+---
+title: Danka Villa
+summary: Booking site for private pool villas in Sanur, Bali. Guests see free nights live and book over WhatsApp; staff keep the calendar from a dashboard.
+role: Full-stack Developer
+stack: [Next.js, TypeScript, Supabase, PostgreSQL, Tailwind CSS]
+category: Web App
+status: In Progress
+year: 2026
+cover: /projects/danka-villa/cover.webp
+featured: true
+order: 2
+links:
+  demo: https://danka-villa.vercel.app
+  repo: https://github.com/NandaFebian/danka-villa
+---
+
+## Overview
+
+Danka Villa is the website and booking calendar for private pool villas in Sanur, Bali: three one-bedroom units for two guests each, and a three-bedroom villa for six. Guests look up free nights, get a price estimate, and send a booking request over WhatsApp without creating an account. The owner and staff run the calendar, villas, and settings from a dashboard. The public site is in Indonesian and English.
+
+## Problem
+
+Bookings are agreed in a WhatsApp chat, so there is no checkout that reserves a night when a guest picks it. A guest looking at an old calendar could ask for dates that are already taken, and two staff members working on the same villa could overwrite each other's changes. The calendar has to stay current for everyone looking at it, and replacing a booked night by accident has to be hard.
+
+## My Role
+
+I built the whole project (all commits in the repository): the public site, the staff dashboard, the database functions and access rules, and the deployment on Vercel.
+
+## Architecture
+
+The public pages are rendered on the server and cached. When the owner saves a villa or a setting, the same action refreshes the cached data, so visitors get the new version straight away. The booking panel is the live part: it loads the Supabase client after the page has appeared, reads the calendar, and subscribes to changes for that villa.
+
+```mermaid
+flowchart TB
+  dash[Dashboard] -->|Postgres functions| db[(Supabase PostgreSQL)]
+  db -->|Realtime changes| panel[Booking panel]
+  guest[Guest] -->|picks nights| panel
+  panel -->|prefilled message| wa[WhatsApp chat]
+```
+
+Row-level security is on for every table. Calendar changes are only accepted through Postgres functions, which check that the caller is the owner or an active staff member.
+
+## Tech Stack
+
+- **Next.js 16 with TypeScript**: Cache Components keep villa pages cached until their data changes.
+- **Supabase**: PostgreSQL, staff sign-in, photo storage, and Realtime updates in one service.
+- **Tailwind CSS 4 with shadcn/ui** for the public site and the dashboard.
+- **Vitest and Playwright** for the app, and **pgTAP** for tests that run inside PostgreSQL.
+- **Vercel**, in the Singapore region.
+
+## Key Features
+
+- Villa list filtered by dates and number of guests. It shows only the villas that can take the stay, each with a price estimate.
+- Availability calendar on every villa page, up to 12 months ahead, that updates without a reload.
+- Price estimate per night: a seasonal rate comes first, then the Friday and Saturday price, then the base price. Minimum stays are checked too.
+- WhatsApp message filled in with the villa, dates, number of guests, and estimate, in Indonesian or English.
+- Dashboard where staff mark nights as available, booked, or unavailable, with 8 seconds to undo each change.
+- Owner pages for villas, seasonal rates, photos (compressed to WebP in the browser before upload), message templates, staff accounts, change history, and a monthly summary.
+- `hreflang`, Open Graph, `LodgingBusiness` structured data, and a sitemap covering both languages.
+
+## Challenges & Solutions
+
+### A calendar that changes while a guest is choosing
+
+The booking panel listens for calendar changes through Supabase Realtime and updates the affected nights as staff save them. While the live connection is down, it reloads the calendar every 5 seconds. It also reloads when the guest returns to the tab or comes back online. If staff book a night the guest has already picked, the panel says so and turns off the WhatsApp button for those dates.
+
+### Two people changing the same nights
+
+The Postgres function that saves nights locks the villa's calendar until the save is finished, so two saves for one villa run one after the other. If any of the nights is already booked, the function rejects the whole change with `ALREADY_BOOKED`, and the dashboard asks for a second confirmation before it replaces the booking.
+
+### Missing villas that answered 200
+
+Villa pages are streamed, so by the time a page found out that its villa did not exist, the server had already sent status 200. The proxy now looks up the villa before the page renders and answers with a real 404. If that lookup fails, the page renders as usual, so a short outage does not turn working villa pages into errors.
+
+## Results
+
+The site is live in both languages. The repository has 13 unit test files, 5 Playwright specs, and 5 pgTAP files that cover the database functions and access rules.
+
+## Links
+
+- Live site: [danka-villa.vercel.app](https://danka-villa.vercel.app)
+- Repository: [NandaFebian/danka-villa](https://github.com/NandaFebian/danka-villa)

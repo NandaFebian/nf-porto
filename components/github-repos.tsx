@@ -15,7 +15,7 @@ export async function GithubRepos({ profileUrl }: { profileUrl: string }) {
       aria-labelledby="recent-repos"
       className="reveal accent-rule mt-20 grid gap-6 border-t pt-8 lg:grid-cols-[20rem_1fr] lg:gap-16"
     >
-      <div>
+      <div className="lg:sticky lg:top-20 lg:self-start">
         <h2 id="recent-repos" className="text-xl font-semibold">
           Recent on GitHub
         </h2>

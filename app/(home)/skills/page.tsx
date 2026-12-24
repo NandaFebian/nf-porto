@@ -46,7 +46,7 @@ export default function SkillsPage() {
               aria-labelledby={`skills-${group.category}`}
               className="reveal accent-rule grid gap-4 border-t pt-6 lg:grid-cols-[12rem_1fr] lg:gap-8"
             >
-              <h2 id={`skills-${group.category}`} className="text-lg font-semibold">
+              <h2 id={`skills-${group.category}`} className="text-lg font-semibold lg:sticky lg:top-20 lg:self-start">
                 {group.category}
               </h2>
               <ul className="divide-y">
