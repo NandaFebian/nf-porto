@@ -493,6 +493,63 @@ test.describe('motion', () => {
   });
 });
 
+
+  test('printing shows everything at rest, wherever the page was scrolled', async ({ page }) => {
+    await page.goto('/');
+    const faded = () =>
+      page
+        .locator('.hero-handoff, .reveal')
+        .evaluateAll((els) => els.filter((el) => getComputedStyle(el).opacity !== '1').length);
+    await page.evaluate(() => window.scrollTo(0, 300));
+    await expect.poll(faded).toBeGreaterThan(0);
+    await page.emulateMedia({ media: 'print' });
+    expect(await faded()).toBe(0);
+    // A sticky header would print across the content at the scrolled position.
+    const headerTop = await page.locator('#nd-nav').evaluate((el) => el.getBoundingClientRect().top + window.scrollY);
+    expect(headerTop).toBe(0);
+  });
+
+  test('a diagram prints even if it was never scrolled into view', async ({ page }) => {
+    await page.goto('/projects/danka-villa');
+    // It loads 400px before it is on screen and draws once it is, so 200px away it is loaded and still hidden.
+    await page
+      .getByText('Drawing diagram…')
+      .or(page.locator('.diagram-draw'))
+      .first()
+      .evaluate((el) => {
+        const top = el.getBoundingClientRect().top + window.scrollY - window.innerHeight - 200;
+        window.scrollTo({ top, behavior: 'instant' });
+      });
+    const hidden = () =>
+      page
+        .locator('.diagram-draw .node')
+        .evaluateAll((els) => els.filter((el) => getComputedStyle(el).opacity !== '1').length);
+    await expect.poll(hidden).toBeGreaterThan(0);
+    await page.emulateMedia({ media: 'print' });
+    expect(await hidden()).toBe(0);
+  });
+
+  test('section rules and the timeline line stay visible in forced colors', async ({ page }) => {
+    await page.emulateMedia({ forcedColors: 'active' });
+    await page.goto('/about');
+    for (const [selector, side] of [
+      ['.accent-rule', 'top'],
+      ['.timeline-line', 'left'],
+    ] as const) {
+      const line = await page
+        .locator(selector)
+        .first()
+        .evaluate((el, side) => {
+          const style = getComputedStyle(el, '::before');
+          const color = style.getPropertyValue(`border-${side}-color`);
+          return {
+            drawn: parseFloat(style.getPropertyValue(`border-${side}-width`)) > 0,
+            blendsIn: color === getComputedStyle(document.body).backgroundColor,
+          };
+        }, side);
+      expect(line, selector).toEqual({ drawn: true, blendsIn: false });
+    }
+  });
 test('about page shows the timeline from dated content', async ({ page }) => {
   await page.goto('/about');
   const timeline = page.getByRole('region', { name: 'Timeline' });

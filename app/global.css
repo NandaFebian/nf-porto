@@ -125,7 +125,8 @@ a.underline:hover {
   left: 0;
   width: 3rem;
   height: 2px;
-  background: var(--brand);
+  /* A border, not a background, so it still shows in forced colors and on paper. */
+  border-top: 2px solid var(--brand);
 }
 
 @supports (animation-timeline: view()) {
@@ -480,7 +481,7 @@ html > body[data-scroll-locked] {
   position: absolute;
   inset: 0 auto 0 0;
   width: 1px;
-  background: var(--color-fd-border);
+  border-left: 1px solid var(--color-fd-border);
   transform-origin: top;
 }
 
@@ -584,6 +585,23 @@ html > body[data-scroll-locked] {
   }
 }
 
+/* Paper has no scroll position, so everything prints at rest. */
+@media print {
+  *,
+  ::before,
+  ::after {
+    animation: none !important;
+  }
+
+  .reading-progress {
+    display: none;
+  }
+
+  #nd-nav {
+    position: static;
+  }
+}
+
 /* Arrow on a link nudges toward where the link goes. */
 .nudge-arrow {
   transition: translate 220ms var(--ease-out);
@@ -617,7 +635,7 @@ html > body[data-scroll-locked] {
 }
 
 /* Mermaid diagrams: edges draw along their path and nodes fade in once the diagram is in view. */
-@media (prefers-reduced-motion: no-preference) {
+@media screen and (prefers-reduced-motion: no-preference) {
   .diagram-draw .flowchart-link {
     stroke-dasharray: 1;
     transition:
