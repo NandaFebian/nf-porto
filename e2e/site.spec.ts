@@ -308,6 +308,19 @@ test.describe('motion', () => {
       .poll(() => section.locator('h2').evaluate((el) => Math.round(el.getBoundingClientRect().top)))
       .toBe(80);
   });
+
+  test('section rule grows to full width as the section is read', async ({ page }) => {
+    await page.goto('/about');
+    const progress = () =>
+      page
+        .locator('.accent-rule')
+        .last()
+        .evaluate((el) => parseFloat(getComputedStyle(el, '::before').width) / el.getBoundingClientRect().width);
+    expect(await progress()).toBeLessThan(0.2);
+    await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+    // The last section's rule completes even at maximum scroll.
+    await expect.poll(progress).toBeGreaterThan(0.99);
+  });
 });
 
 test('about page shows the timeline from dated content', async ({ page }) => {

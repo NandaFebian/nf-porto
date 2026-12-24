@@ -105,7 +105,10 @@ a.underline:hover {
   text-decoration-color: var(--brand);
 }
 
-/* A short navy rule over the start of a section's top border. It grows in as the section scrolls in. */
+/*
+ * A short navy rule over the start of a section's top border. As the section scrolls in, the rule arrives,
+ * holds at its short length, then runs the full width by the time the section is in view.
+ */
 .accent-rule {
   position: relative;
 }
@@ -118,7 +121,6 @@ a.underline:hover {
   width: 3rem;
   height: 2px;
   background: var(--brand);
-  transform-origin: left;
 }
 
 @supports (animation-timeline: view()) {
@@ -129,14 +131,22 @@ a.underline:hover {
     .accent-rule::before {
       animation: rule-grow linear both;
       animation-timeline: --section;
-      animation-range: entry 40px entry 220px;
+      /* entry 100% is always reached by the end of the page, so the last rule completes too. */
+      animation-range: entry 40px entry 100%;
     }
   }
 }
 
 @keyframes rule-grow {
-  from {
-    scale: 0 1;
+  0% {
+    width: 0;
+  }
+  25%,
+  45% {
+    width: 3rem;
+  }
+  100% {
+    width: 100%;
   }
 }
 
