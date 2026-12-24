@@ -476,14 +476,16 @@ test.describe('motion', () => {
       ['/projects/work-order-management', '.hero-step', null],
     ] as const) {
       await page.goto(path);
-      const style = await page
-        .locator(selector)
-        .first()
-        .evaluate((el, pseudo) => {
-          const { animationName, opacity, scale, translate } = getComputedStyle(el, pseudo);
-          return { animationName, opacity, scale, translate };
-        }, pseudo);
-      expect(style, `${path} ${selector}`).toEqual({
+      const style = () =>
+        page
+          .locator(selector)
+          .first()
+          .evaluate((el, pseudo) => {
+            const { animationName, opacity, scale, translate } = getComputedStyle(el, pseudo);
+            return { animationName, opacity, scale, translate };
+          }, pseudo);
+      // Polled because /projects swaps its Suspense fallback for the real grid, detaching the first match.
+      await expect.poll(style, { message: `${path} ${selector}` }).toEqual({
         animationName: 'none',
         opacity: '1',
         scale: 'none',
@@ -491,8 +493,6 @@ test.describe('motion', () => {
       });
     }
   });
-});
-
 
   test('printing shows everything at rest, wherever the page was scrolled', async ({ page }) => {
     await page.goto('/');
@@ -550,6 +550,8 @@ test.describe('motion', () => {
       expect(line, selector).toEqual({ drawn: true, blendsIn: false });
     }
   });
+});
+
 test('about page shows the timeline from dated content', async ({ page }) => {
   await page.goto('/about');
   const timeline = page.getByRole('region', { name: 'Timeline' });
