@@ -494,6 +494,27 @@ test.describe('motion', () => {
     }
   });
 
+  test('a browser without animation-range shows everything at rest', async ({ page }) => {
+    // Renaming the property makes Chromium treat it as unsupported, in declarations and in @supports.
+    await page.route(/\.css/, async (route) => {
+      const response = await route.fetch();
+      const css = (await response.text()).replaceAll('animation-range', 'animation-range-x');
+      await route.fulfill({ response, body: css });
+    });
+    for (const [path, selector] of [
+      ['/', '.hero-handoff'],
+      ['/projects', '.stagger-grid .reveal'],
+    ] as const) {
+      await page.goto(path);
+      const opacity = () =>
+        page
+          .locator(selector)
+          .first()
+          .evaluate((el) => getComputedStyle(el).opacity);
+      await expect.poll(opacity, { message: `${path} ${selector}` }).toBe('1');
+    }
+  });
+
   test('printing shows everything at rest, wherever the page was scrolled', async ({ page }) => {
     await page.goto('/');
     const faded = () =>

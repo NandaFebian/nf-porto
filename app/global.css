@@ -129,7 +129,7 @@ a.underline:hover {
   border-top: 2px solid var(--brand);
 }
 
-@supports (animation-timeline: view()) {
+@supports ((animation-timeline: view()) and (animation-range: entry)) {
   @media (prefers-reduced-motion: no-preference) {
     .accent-rule {
       view-timeline: --section block;
@@ -164,6 +164,7 @@ html {
  * Motion (dial 3): animations answer the reader (navigation, filters, theme, hover), pace a first look (hero,
  * project header, sections, diagrams), or follow the scroll position. Following the scroll: the header
  * background, hero hand-off, cover parallax, card stagger by column, section rules, and the timeline line.
+ * The @supports checks include animation-range: without it, content at rest would stay half faded.
  * Nothing loops. Under prefers-reduced-motion only color fades, small hover cues, the reading progress bar
  * (it moves as fast as the reader scrolls), and pinned section labels (layout, not motion) remain.
  */
@@ -302,7 +303,7 @@ html {
 }
 
 /* Skill meters fill as the row scrolls into view, where scroll-driven animation is supported. */
-@supports (animation-timeline: view()) {
+@supports ((animation-timeline: view()) and (animation-range: entry)) {
   @media (prefers-reduced-motion: no-preference) {
     .meter-fill {
       animation: meter-fill linear both;
@@ -411,7 +412,7 @@ html > body[data-scroll-locked] {
 }
 
 /* Hero hand-off: as the hero scrolls out it drifts slower than the page and dims, so the work below takes over. */
-@supports (animation-timeline: view()) {
+@supports ((animation-timeline: view()) and (animation-range: entry)) {
   @media (prefers-reduced-motion: no-preference) {
     .hero-handoff {
       animation: hero-handoff linear both;
@@ -453,7 +454,7 @@ html > body[data-scroll-locked] {
 }
 
 /* Sections and cards rise in as they enter the viewport. Without scroll timelines they are simply there. */
-@supports (animation-timeline: view()) {
+@supports ((animation-timeline: view()) and (animation-range: entry)) {
   @media (prefers-reduced-motion: no-preference) {
     .reveal {
       animation: reveal linear both;
@@ -485,7 +486,7 @@ html > body[data-scroll-locked] {
   transform-origin: top;
 }
 
-@supports (animation-timeline: view()) {
+@supports ((animation-timeline: view()) and (animation-range: entry)) {
   @media (prefers-reduced-motion: no-preference) {
     .timeline-line {
       view-timeline: --timeline block;
@@ -509,7 +510,7 @@ html > body[data-scroll-locked] {
  * Card grids: each column's reveal starts a little later, so a row arrives left to right. --col is set on
  * the grid's direct children and inherited, since on /projects each card sits inside a wrapper.
  */
-@supports (animation-timeline: view()) {
+@supports ((animation-timeline: view()) and (animation-range: entry)) {
   @media (prefers-reduced-motion: no-preference) {
     .stagger-grid .reveal {
       animation-range: entry calc(var(--col, 0) * 24px) entry calc(120px + var(--col, 0) * 24px);
@@ -537,7 +538,7 @@ html > body[data-scroll-locked] {
  * overflow: hidden, which makes it a scroll container, so view() on the image would track the frame and
  * never move. The frame's own timeline tracks the page instead.
  */
-@supports (animation-timeline: view()) {
+@supports ((animation-timeline: view()) and (animation-range: entry)) {
   @media (prefers-reduced-motion: no-preference) {
     .cover-frame {
       view-timeline: --cover block;
