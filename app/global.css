@@ -155,10 +155,11 @@ html {
 }
 
 /*
- * Motion (dial 3): animations mark a change the reader caused (navigation, filters, theme, hover)
- * or pace a first look (hero on load, sections as they scroll in, diagrams as they come into view).
- * Each runs once; nothing loops. Everything is off under prefers-reduced-motion except the reading
- * progress bar, which moves only as fast as the reader scrolls.
+ * Motion (dial 3): animations answer the reader (navigation, filters, theme, hover), pace a first look (hero,
+ * project header, sections, diagrams), or follow the scroll position. Following the scroll: the header
+ * background, hero hand-off, cover parallax, card stagger by column, section rules, and the timeline line.
+ * Nothing loops. Under prefers-reduced-motion only color fades, small hover cues, the reading progress bar
+ * (it moves as fast as the reader scrolls), and pinned section labels (layout, not motion) remain.
  */
 :root {
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);

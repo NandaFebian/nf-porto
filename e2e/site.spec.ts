@@ -354,6 +354,33 @@ test.describe('motion', () => {
     // The title already morphs from its card, so it gets no entrance of its own.
     expect(await page.locator('h1').evaluate((el) => el.closest('.hero-step'))).toBeNull();
   });
+
+  test('scroll and load effects are off and content is shown under reduced motion', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    for (const [path, selector, pseudo] of [
+      ['/', '.hero-handoff', null],
+      ['/', '.stagger-grid .reveal', null],
+      ['/projects', '.cover-parallax', null],
+      ['/about', '.accent-rule', '::before'],
+      ['/about', '.timeline-line', '::before'],
+      ['/projects/work-order-management', '.hero-step', null],
+    ] as const) {
+      await page.goto(path);
+      const style = await page
+        .locator(selector)
+        .first()
+        .evaluate((el, pseudo) => {
+          const { animationName, opacity, scale, translate } = getComputedStyle(el, pseudo);
+          return { animationName, opacity, scale, translate };
+        }, pseudo);
+      expect(style, `${path} ${selector}`).toEqual({
+        animationName: 'none',
+        opacity: '1',
+        scale: 'none',
+        translate: 'none',
+      });
+    }
+  });
 });
 
 test('about page shows the timeline from dated content', async ({ page }) => {
