@@ -43,11 +43,13 @@ Vitest is broken repo-wide (`TypeError: Cannot read properties of undefined (rea
 ### Task 1: Header gains background and border on scroll
 
 **Files:**
+
 - Modify: `lib/layout.shared.tsx` (the `nav` object in `baseOptions()`)
 - Modify: `app/global.css` (new rule after the `#nd-nav a[data-active='true']` block)
 - Test: `e2e/site.spec.ts` (inside `test.describe('motion')`)
 
 **Interfaces:**
+
 - Produces: none used by other tasks.
 
 - [ ] **Step 1: Write the failing tests**
@@ -118,11 +120,13 @@ git commit -m "feat: fade the header in once the page scrolls" -- lib/layout.sha
 ### Task 2: Hero hands off as it scrolls out
 
 **Files:**
+
 - Modify: `app/(home)/page.tsx` (the first `<div>` inside the hero `<section>`, the one holding role, name, tagline and actions)
 - Modify: `app/global.css` (after the `.hero-step` block)
 - Test: `e2e/site.spec.ts`
 
 **Interfaces:**
+
 - Produces: class `hero-handoff`.
 
 - [ ] **Step 1: Write the failing test**
@@ -167,11 +171,13 @@ git commit -m "feat: hand the hero off as it scrolls out" -- "app/(home)/page.ts
 ### Task 3: Cover parallax
 
 **Files:**
+
 - Modify: `components/project-card.tsx` (`ProjectCover`)
 - Modify: `app/global.css` (next to `.reveal`)
 - Test: `e2e/site.spec.ts`
 
 **Interfaces:**
+
 - Produces: class `cover-parallax` on a wrapper inside the cover frame.
 
 - [ ] **Step 1: Write the failing test**
@@ -220,12 +226,14 @@ git commit -m "feat: parallax project covers" -- components/project-card.tsx app
 ### Task 4: Cards reveal left to right
 
 **Files:**
+
 - Modify: `components/project-browser.tsx` (the card grid `<div>` at the `grid gap-x-8 gap-y-12` line)
 - Modify: `app/(home)/page.tsx` (the `rest` grid `<div>`)
 - Modify: `app/global.css` (after `.reveal`)
 - Test: `e2e/site.spec.ts`
 
 **Interfaces:**
+
 - Produces: class `stagger-grid` on grids whose direct children are `.reveal` cards.
 
 - [ ] **Step 1: Write the failing tests**
@@ -235,7 +243,10 @@ test('cards in a row reveal left to right', async ({ page, isMobile }) => {
   test.skip(isMobile, 'one column');
   await page.goto('/projects');
   const start = (i: number) =>
-    page.locator('.stagger-grid > .reveal').nth(i).evaluate((el) => getComputedStyle(el).animationRangeStart);
+    page
+      .locator('.stagger-grid > .reveal')
+      .nth(i)
+      .evaluate((el) => getComputedStyle(el).animationRangeStart);
   expect(await start(1)).not.toBe(await start(0));
 });
 
@@ -285,6 +296,7 @@ git commit -m "feat: stagger card reveals by column" -- components/project-brows
 ### Task 5: Pinned section labels
 
 **Files:**
+
 - Modify: `app/(home)/page.tsx` (label `<div>` of the Core skills section)
 - Modify: `components/github-repos.tsx` (label `<div>`)
 - Modify: `app/(home)/about/page.tsx` (`<h2>` in `Section`)
@@ -292,6 +304,7 @@ git commit -m "feat: stagger card reveals by column" -- components/project-brows
 - Test: `e2e/site.spec.ts`
 
 **Interfaces:**
+
 - Produces: none.
 
 - [ ] **Step 1: Write the failing test**
@@ -335,10 +348,12 @@ git commit -m "feat: pin section labels beside long lists" -- "app/(home)/page.t
 ### Task 6: Section rule grows with reading progress
 
 **Files:**
+
 - Modify: `app/global.css` (the existing `.accent-rule::before` scroll block and `rule-grow` keyframes)
 - Test: `e2e/site.spec.ts`
 
 **Interfaces:**
+
 - Consumes: existing `.accent-rule` and its `--section` view timeline.
 
 - [ ] **Step 1: Write the failing test**
@@ -357,10 +372,12 @@ test('section rule grows to full width as the section is read', async ({ page })
   await page.goto('/about');
   await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
   // The last section's rule completes even at maximum scroll.
-  await expect.poll(async () => {
-    const { rule, section } = await ruleWidth(page, -1);
-    return rule / section;
-  }).toBeGreaterThan(0.99);
+  await expect
+    .poll(async () => {
+      const { rule, section } = await ruleWidth(page, -1);
+      return rule / section;
+    })
+    .toBeGreaterThan(0.99);
 });
 ```
 
@@ -389,11 +406,13 @@ git commit -m "feat: grow section rules with reading progress" -- app/global.css
 ### Task 7: About timeline line draws in
 
 **Files:**
+
 - Modify: `app/(home)/about/page.tsx` (timeline `<ol>`: swap `border-l` for `timeline-line`)
 - Modify: `app/global.css`
 - Test: `e2e/site.spec.ts`
 
 **Interfaces:**
+
 - Produces: class `timeline-line`.
 
 - [ ] **Step 1: Write the failing test**
@@ -434,10 +453,12 @@ git commit -m "feat: draw the about timeline line on scroll" -- "app/(home)/abou
 ### Task 8: Project page header steps in
 
 **Files:**
+
 - Modify: `app/(docs)/projects/[slug]/page.tsx`
 - Test: `e2e/site.spec.ts`
 
 **Interfaces:**
+
 - Consumes: existing `.hero-step` class and the `--step` custom property from `app/global.css`.
 
 Spec change (recorded here): the title gets no entrance animation. It already morphs from the card through the shared view transition, and a rise-in on it would play inside that morph. Only the summary and the facts step in.
@@ -480,6 +501,7 @@ git commit -m "feat: step in the project page header" -- "app/(docs)/projects/[s
 ### Task 9: Motion rules note, reduced-motion pass, full verification
 
 **Files:**
+
 - Modify: `app/global.css` (the `Motion (dial 3)` comment block)
 - Test: `e2e/site.spec.ts`
 
@@ -499,9 +521,9 @@ test('new scroll effects are off and content is shown under reduced motion', asy
     expect(await el.evaluate((e) => getComputedStyle(e).animationName)).toBe('none');
     expect(await el.evaluate((e) => getComputedStyle(e).opacity)).toBe('1');
   }
-  expect(
-    await page.locator('.timeline-line').evaluate((el) => getComputedStyle(el, '::before').animationName),
-  ).toBe('none');
+  expect(await page.locator('.timeline-line').evaluate((el) => getComputedStyle(el, '::before').animationName)).toBe(
+    'none',
+  );
 });
 ```
 
