@@ -1,7 +1,7 @@
 // Writes a typographic cover (title, category, year, stack) for each project that has no cover yet,
 // in a light version at the frontmatter `cover` path and a dark one beside it (`cover-dark.png`).
 // Existing covers are kept, so a real screenshot dropped in later is never overwritten, and no dark
-// version is added next to it; pass --force to regenerate both.
+// version is added next to it; pass --force to redraw the PNG ones. WebP covers are screenshots and stay.
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import path from 'node:path';
@@ -119,7 +119,7 @@ for (const file of readdirSync(projectsDir).filter((name) => name.endsWith('.mdx
     continue;
   }
   const target = path.join('public', ...data.cover.split('/').filter(Boolean));
-  if (existsSync(target) && !force) {
+  if (existsSync(target) && !(force && target.endsWith('.png'))) {
     console.log(`keep ${target}`);
     continue;
   }
