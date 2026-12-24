@@ -341,6 +341,19 @@ test.describe('motion', () => {
     expect(offsets.length).toBeGreaterThan(0);
     expect(Math.max(...offsets)).toBeLessThan(0.5);
   });
+
+  test('project page summary and facts step in on load', async ({ page }) => {
+    await page.goto('/projects/work-order-management');
+    const steps = await page
+      .locator('.hero-step')
+      .evaluateAll((els) => els.map((el) => [el.tagName, getComputedStyle(el).animationName]));
+    expect(steps).toEqual([
+      ['P', 'rise-in'],
+      ['DL', 'rise-in'],
+    ]);
+    // The title already morphs from its card, so it gets no entrance of its own.
+    expect(await page.locator('h1').evaluate((el) => el.closest('.hero-step'))).toBeNull();
+  });
 });
 
 test('about page shows the timeline from dated content', async ({ page }) => {
