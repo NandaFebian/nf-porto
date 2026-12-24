@@ -543,10 +543,10 @@ html > body[data-scroll-locked] {
 
 @keyframes cover-parallax {
   from {
-    translate: 0 -6%;
+    translate: 0 -2.75%;
   }
   to {
-    translate: 0 6%;
+    translate: 0 2.75%;
   }
 }
 

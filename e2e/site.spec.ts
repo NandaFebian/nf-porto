@@ -260,7 +260,7 @@ test.describe('motion', () => {
       layer.evaluate((el) => el.getBoundingClientRect().top - el.parentElement!.getBoundingClientRect().top);
     await expect.poll(offset).toBeLessThan(0);
     const first = await offset();
-    await page.evaluate(() => window.scrollBy(0, 250));
+    await page.evaluate(() => window.scrollBy(0, 500));
     // The page scroll, not the frame, drives it: the layer moves by a visible amount.
     await expect.poll(async () => Math.abs((await offset()) - first)).toBeGreaterThan(4);
     // The layer still covers the frame: no edge of the frame shows.
@@ -270,6 +270,30 @@ test.describe('motion', () => {
       return a.top <= b.top && a.bottom >= b.bottom;
     });
     expect(covers).toBe(true);
+  });
+
+  test('cover parallax never crops the text printed on the covers', async ({ page }) => {
+    await page.goto('/projects');
+    // scripts/generate-covers.mjs keeps text inside the middle 1392x824 of a 1600x1000 cover.
+    const smallestGap = () =>
+      page.locator('.cover-parallax').evaluateAll((layers) =>
+        Math.min(
+          ...layers.map((layer) => {
+            const box = layer.getBoundingClientRect();
+            const frame = layer.parentElement!.getBoundingClientRect();
+            const scale = Math.max(box.width / 1600, box.height / 1000);
+            const left = box.left + box.width / 2 - (1392 / 2) * scale;
+            const middle = box.top + box.height / 2;
+            const half = (824 / 2) * scale;
+            return Math.min(left - frame.left, middle - half - frame.top, frame.bottom - middle - half);
+          }),
+        ),
+      );
+    const bottom = await page.evaluate(() => document.documentElement.scrollHeight - window.innerHeight);
+    for (let step = 0; step <= 4; step++) {
+      await page.evaluate((y) => window.scrollTo({ top: y, behavior: 'instant' }), (bottom * step) / 4);
+      await expect.poll(smallestGap, { message: `scroll step ${step}`, timeout: 2000 }).toBeGreaterThan(4);
+    }
   });
 
   test('cards in a row reveal left to right', async ({ page, isMobile }) => {
