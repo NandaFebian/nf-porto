@@ -271,6 +271,53 @@ test.describe('motion', () => {
     expect(before.top - (await state()).top).toBeLessThan(300);
   });
 
+  test('hero buttons never slide over the facts below them', async ({ page, isMobile }) => {
+    // From 1024px the facts sit beside the hero, so desktop checks the widest stacked layout.
+    if (!isMobile) await page.setViewportSize({ width: 1023, height: 768 });
+    await page.goto('/');
+    await page.waitForFunction(() =>
+      [...document.querySelectorAll('.hero-step')].every((el) =>
+        el.getAnimations().every((animation) => animation.playState === 'finished'),
+      ),
+    );
+    const gapAt = (y: number) =>
+      page.evaluate(async (y) => {
+        window.scrollTo({ top: y, behavior: 'instant' });
+        await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
+        const hero = document.querySelector('.hero-handoff')!;
+        const facts = hero.nextElementSibling!.getBoundingClientRect();
+        return facts.top - hero.lastElementChild!.getBoundingClientRect().bottom;
+      }, y);
+    for (let y = 0; y <= 600; y += 100) expect(await gapAt(y), `scrolled ${y}px`).toBeGreaterThan(0);
+  });
+
+  test('tabbing back to the hero shows the focused link in full', async ({ page }) => {
+    // A short window, like a phone on its side or a laptop zoomed to 200%.
+    await page.setViewportSize({ width: 640, height: 360 });
+    await page.goto('/');
+    await page.addStyleTag({ content: 'html { scroll-behavior: auto !important; }' });
+    const next = page.getByRole('link', { name: /^All \d+ projects$/ });
+    const link = page.getByRole('link', { name: 'View CV' });
+    for (let y = 280; y <= 430; y += 30) {
+      await next.evaluate(async (el, y) => {
+        window.scrollTo(0, y);
+        await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
+        el.focus({ preventScroll: true });
+      }, y);
+      await page.keyboard.press('Shift+Tab');
+      await expect(link).toBeFocused();
+      const shown = await link.evaluate(async (el) => {
+        await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
+        const header = document.querySelector('#nd-nav')!.getBoundingClientRect();
+        return {
+          clearOfHeader: el.getBoundingClientRect().top >= header.bottom,
+          opacity: getComputedStyle(el.closest('.hero-handoff')!).opacity,
+        };
+      });
+      expect(shown, `from ${y}px`).toEqual({ clearOfHeader: true, opacity: '1' });
+    }
+  });
+
   test('cover image moves against the scroll inside its frame', async ({ page }) => {
     await page.goto('/projects');
     const layer = page.locator('.cover-parallax').first();

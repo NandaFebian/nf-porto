@@ -91,6 +91,11 @@
   border-bottom-color: transparent;
 }
 
+/* Focused elements and #links stop below the sticky header, not under it. Project pages offset their own headings. */
+html:has(#nd-nav) {
+  scroll-padding-top: 4.5rem;
+}
+
 /* Underlined links: a navy underline that takes over the text color on hover. */
 a.underline {
   text-decoration-color: color-mix(in oklab, var(--brand) 55%, transparent);
@@ -412,13 +417,18 @@ html > body[data-scroll-locked] {
       animation-timeline: view();
       animation-range: exit 0% exit 100%;
     }
+    /* A link reached by keyboard is never dimmed; !important is what outranks a running animation. */
+    .hero-handoff:has(:focus-visible) {
+      opacity: 1 !important;
+    }
   }
 }
 
 @keyframes hero-handoff {
   to {
     opacity: 0.35;
-    translate: 0 35%;
+    /* Below 64rem the facts sit 2.5rem under the hero, so it has to stop short of that. */
+    translate: 0 2rem;
   }
 }
 
