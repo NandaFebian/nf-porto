@@ -492,7 +492,8 @@ html > body[data-scroll-locked] {
     .timeline-line::before {
       animation: line-draw linear both;
       animation-timeline: --timeline;
-      animation-range: entry 0% entry 100%;
+      /* Keeps the drawn end on screen. The list stops 80px above the bottom of the page, so it always completes. */
+      animation-range: entry-crossing min(25vh, 50%) entry-crossing calc(100% + 64px);
     }
   }
 }
@@ -516,15 +517,12 @@ html > body[data-scroll-locked] {
 }
 
 /* --col follows the grid's sm:grid-cols-2 and lg:grid-cols-3 breakpoints. */
-@media (width >= 40rem) {
+@media (40rem <= width < 64rem) {
   .stagger-grid > :nth-child(2n) {
     --col: 1;
   }
 }
 @media (width >= 64rem) {
-  .stagger-grid > * {
-    --col: 0;
-  }
   .stagger-grid > :nth-child(3n + 2) {
     --col: 1;
   }

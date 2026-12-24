@@ -363,13 +363,23 @@ test.describe('motion', () => {
 
   test('cards in a row reveal left to right', async ({ page, isMobile }) => {
     test.skip(isMobile, 'one column');
-    await page.goto('/projects');
-    const start = (i: number) =>
-      page
-        .locator('.stagger-grid .reveal')
-        .nth(i)
-        .evaluate((el) => getComputedStyle(el).animationRangeStart);
-    expect(await start(1)).not.toBe(await start(0));
+    // In every row, a card starts 24px later than the one to its left.
+    const order = () =>
+      page.locator('.stagger-grid .reveal').evaluateAll((cards) => {
+        const lefts = cards.map((card) => Math.round(card.getBoundingClientRect().left));
+        const columns = [...new Set(lefts)].sort((a, b) => a - b);
+        const starts = cards.map((card) => getComputedStyle(card).animationRangeStart);
+        const wrong = starts.filter((start, i) => start !== `entry ${columns.indexOf(lefts[i]) * 24}px`);
+        return { columns: columns.length, wrong };
+      });
+    for (const [width, columns] of [
+      [1280, 3],
+      [768, 2],
+    ] as const) {
+      await page.setViewportSize({ width, height: 800 });
+      await page.goto('/projects');
+      await expect.poll(order).toEqual({ columns, wrong: [] });
+    }
   });
 
   test('every card is fully shown at the bottom of the page', async ({ page }) => {
@@ -416,6 +426,17 @@ test.describe('motion', () => {
     const line = page.locator('.timeline-line');
     const drawn = () => line.evaluate((el) => getComputedStyle(el, '::before').scale, undefined, { timeout: 5000 });
     expect(await drawn()).toBe('1 0');
+    // While it draws, its lower end is on screen where the reader can see it.
+    const tip = await line.evaluate(async (el) => {
+      const { top, height } = el.getBoundingClientRect();
+      window.scrollTo({ top: window.scrollY + top + height * 0.75 - window.innerHeight, behavior: 'instant' });
+      await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
+      const progress = Number(getComputedStyle(el, '::before').scale.split(' ')[1]);
+      return { progress, aboveBottom: window.innerHeight - el.getBoundingClientRect().top - height * progress };
+    });
+    expect(tip.progress).toBeGreaterThan(0);
+    expect(tip.progress).toBeLessThan(1);
+    expect(tip.aboveBottom).toBeGreaterThan(60);
     await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
     await expect.poll(drawn).toMatch(/^(none|1)$/);
     // Each year's dot stays centered on the line.
